@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>选题在线填报 · 演示版</title>
+<style>
+/* ===================================================================
+   职教产品选题 · 在线填报表单（演示版 · 独立页面）
+   设计基调沿用主系统：沉稳深蓝 + 暖绿点缀 + 大量留白
+   =================================================================== */
+:root{
+  --c-primary:#004EA2; --c-primary-light:#1663B5; --c-primary-soft:#ECF0F6;
+  --c-accent:#00873C; --c-accent-soft:#e6f4ec;
+  --c-ink:#1f2733; --c-ink-2:#5a6573; --c-ink-3:#8b95a3;
+  --c-line:#e3e8ef; --c-bg:#f4f6fa; --c-card:#fff;
+  --c-good:#00873C; --c-warn:#b7791f; --c-bad:#c0392b;
+  --shadow-sm:0 1px 3px rgba(0,78,162,.06),0 1px 2px rgba(0,78,162,.04);
+  --shadow-md:0 4px 16px rgba(0,78,162,.08);
+  --shadow-lg:0 12px 40px rgba(0,78,162,.12);
+  --radius:12px; --radius-sm:8px; --maxw:920px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  color:var(--c-ink); background:var(--c-bg); line-height:1.65; -webkit-font-smoothing:antialiased;
+  padding-bottom:96px;
+}
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky; top:0; z-index:100; background:#fff;
+  box-shadow:var(--shadow-sm); border-bottom:3px solid var(--c-primary);
+  background-image:linear-gradient(90deg,var(--c-primary) 0 60%,var(--c-accent) 60% 100%);
+  background-size:100% 3px; background-repeat:no-repeat; background-position:bottom;
+}
+.topbar-inner{max-width:var(--maxw);margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:14px}
+.brand-title{font-size:19px;font-weight:800;letter-spacing:.5px;color:var(--c-primary)}
+.brand-sub{font-size:12px;color:var(--c-ink-3);margin-top:1px}
+.topbar-spacer{flex:1}
+.topbar-tag{font-size:12px;padding:4px 12px;border-radius:20px;background:var(--c-accent-soft);color:var(--c-accent);border:1px solid rgba(0,135,60,.25);font-weight:600}
+/* ---------- 容器 ---------- */
+.container{max-width:var(--maxw);margin:0 auto;padding:28px 24px 40px}
+.hero{margin-bottom:18px}
+.hero h1{font-size:25px;font-weight:800;color:var(--c-primary);letter-spacing:.5px;margin-bottom:8px}
+.hero p{font-size:14px;color:var(--c-ink-2);max-width:680px}
+.notice{
+  margin-top:14px;display:flex;gap:10px;align-items:flex-start;
+  background:#fff8ec;border:1px solid #f0dcae;border-left:3px solid var(--c-warn);
+  border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:#7a5a16;
+}
+.notice b{color:var(--c-warn)}
+/* ---------- 卡片 ---------- */
+.card{background:var(--c-card);border:1px solid var(--c-line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:22px 24px;margin-bottom:18px}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.card-no{width:26px;height:26px;border-radius:50%;background:var(--c-primary);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0}
+.card-title{font-size:16px;font-weight:700;color:var(--c-ink)}
+.card-desc{font-size:12.5px;color:var(--c-ink-3);margin:2px 0 16px 36px}
+/* ---------- 表单网格 ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+.grid .full{grid-column:1 / -1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;font-weight:600;color:var(--c-ink-2)}
+.field label .req{color:var(--c-bad);margin-left:3px;font-weight:700}
+.field .hint{font-size:11.5px;color:var(--c-ink-3);font-weight:400;margin-top:1px}
+.field input,.field textarea,.field select{
+  width:100%;border:1px solid var(--c-line);border-radius:var(--radius-sm);
+  padding:9px 11px;font-size:14px;font-family:inherit;color:var(--c-ink);background:#fff;transition:border-color .15s,box-shadow .15s;
+}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--c-primary-light);box-shadow:0 0 0 3px rgba(22,99,181,.12)}
+.field textarea{resize:vertical;min-height:78px;line-height:1.6}
+.field.invalid input,.field.invalid textarea,.field.invalid select{border-color:var(--c-bad);background:#fdf3f2}
+.field .err{font-size:11.5px;color:var(--c-bad);display:none}
+.field.invalid .err{display:block}
+/* ---------- 多条目列表 ---------- */
+.list-rows{display:flex;flex-direction:column;gap:8px}
+.list-row{display:flex;gap:8px;align-items:flex-start}
+.list-row textarea{flex:1;min-height:46px}
+.list-row .idx{flex-shrink:0;width:24px;height:38px;display:grid;place-items:center;font-size:12px;color:var(--c-ink-3);font-weight:600}
+.btn-icon{flex-shrink:0;width:34px;height:38px;border:1px solid var(--c-line);background:#fff;border-radius:var(--radius-sm);color:var(--c-ink-3);cursor:pointer;font-size:18px;line-height:1;transition:.15s}
+.btn-icon:hover{border-color:var(--c-bad);color:var(--c-bad);background:#fdf3f2}
+.btn-add{margin-top:4px;align-self:flex-start;border:1px dashed var(--c-primary-light);background:var(--c-primary-soft);color:var(--c-primary);padding:7px 14px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.btn-add:hover{background:#dde7f5}
+/* ---------- 目录构建器 ---------- */
+.toc-stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--c-primary-soft);border-radius:var(--radius-sm);padding:8px 14px;font-size:13px;color:var(--c-primary);font-weight:600}
+.stat b{font-size:17px;margin-right:3px}
+.stat.ok{background:var(--c-accent-soft);color:var(--c-accent)}
+.project{border:1px solid var(--c-line);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px;background:#fafbfd}
+.project-head{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.project-head .pno{font-size:12px;font-weight:700;color:#fff;background:var(--c-accent);padding:3px 9px;border-radius:12px;flex-shrink:0}
+.project-head input{flex:1}
+.tasks{margin-left:14px;padding-left:12px;border-left:2px solid var(--c-line);display:flex;flex-direction:column;gap:7px}
+.task-row{display:flex;gap:8px;align-items:center}
+.task-row .tname{flex:1}
+.task-row .tcase{width:120px;flex-shrink:0}
+.task-row .tcase input{text-align:center}
+/* ---------- 底部操作条 ---------- */
+.actionbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1px solid var(--c-line);
+  box-shadow:0 -4px 16px rgba(0,78,162,.06);
+}
+.actionbar-inner{max-width:var(--maxw);margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px}
+.progress-wrap{flex:1;display:flex;flex-direction:column;gap:5px}
+.progress-label{font-size:12px;color:var(--c-ink-2);display:flex;justify-content:space-between}
+.progress-track{height:7px;background:var(--c-line);border-radius:6px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--c-primary),var(--c-accent));border-radius:6px;transition:width .3s}
+.btn-primary{background:var(--c-primary);color:#fff;border:none;padding:11px 26px;border-radius:var(--radius-sm);font-size:15px;font-weight:700;cursor:pointer;transition:.15s;flex-shrink:0}
+.btn-primary:hover{background:var(--c-primary-light)}
+.btn-ghost{background:#fff;color:var(--c-ink-2);border:1px solid var(--c-line);padding:11px 18px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;flex-shrink:0}
+.btn-ghost:hover{border-color:var(--c-ink-3);color:var(--c-ink)}
+/* ---------- 结果弹层 ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,30,55,.5);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow:auto}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:var(--radius);max-width:760px;width:100%;box-shadow:var(--shadow-lg);overflow:hidden}
+.modal-head{padding:18px 24px;border-bottom:1px solid var(--c-line);display:flex;align-items:center;gap:10px}
+.modal-head .check{width:30px;height:30px;border-radius:50%;background:var(--c-accent);color:#fff;display:grid;place-items:center;font-size:17px}
+.modal-head h3{font-size:17px;color:var(--c-ink);flex:1}
+.modal-close{cursor:pointer;font-size:24px;color:var(--c-ink-3);line-height:1;background:none;border:none}
+.modal-body{padding:20px 24px}
+.modal-body p{font-size:13.5px;color:var(--c-ink-2);margin-bottom:12px}
+pre.json{background:#0d1117;color:#c9d1d9;border-radius:var(--radius-sm);padding:16px;font-size:12.5px;line-height:1.6;max-height:380px;overflow:auto;font-family:'SFMono-Regular',Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.modal-foot{padding:14px 24px;border-top:1px solid var(--c-line);display:flex;gap:10px;justify-content:flex-end}
+@media (max-width:680px){.grid{grid-template-columns:1fr}.actionbar-inner{flex-wrap:wrap}.progress-wrap{order:-1;width:100%;flex:1 1 100%}}
+</style>
+</head>
+<body>
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand-title">职教产品选题 · 在线填报</div>
+      <div class="brand-sub">结构化表单 — 替代文档上传</div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <span class="topbar-tag">演示版 · 独立页面</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="hero">
+    <h1>选题在线填报</h1>
+    <p>以结构化表单提交选题信息，避免文档格式不一、书写不规范、关键信息缺失等问题。带 <span style="color:var(--c-bad);font-weight:700">*</span> 为必填项，将直接用于后续 AI 论证评分。</p>
+    <div class="notice">
+      <span>💡</span>
+      <div><b>填报提示：</b>每个字段下方的灰色说明指出该信息在评分中的用途。请尽量完整、具体地填写——信息越充分，论证结果越准确。本页为独立演示，不与现有系统连接，提交仅在本地生成结构化数据预览。</div>
+    </div>
+  </div>
+
+  <form id="topicForm" novalidate>
+    <!-- ===== 1 基本信息 ===== -->
+    <section class="card">
+      <div class="card-head"><span class="card-no">1</span><span class="card-title">基本信息</span></div>
+      <div class="card-desc">选题的标识性信息与市场定位</div>
+      <div class="grid">
+        <div class="field full" data-required>
+          <label>书名 <span class="req">*</span></label>
+          <input name="书名" placeholder="例：图形图像处理（Photoshop 2024）" />
+          <span class="hint">正式书名，用于赛道与同类教材检索</span>
+          <span class="err">请填写书名</span>
+        </div>
+        <div class="field">
+          <label>丛书名</label>
+          <input name="丛书名" placeholder="如属系列教材请填写，否则留空" />
+          <span class="hint">选填</span>
+        </div>
+        <div class="field" data-required>
+          <label>作者专业 / 学科 <span class="req">*</span></label>
+          <input name="作者专业" placeholder="例：数字媒体技术、计算机应用" />
+          <span class="hint">用于匹配国规教材目录的专业方向</span>
+          <span class="err">请填写作者专业 / 学科</span>
+        </div>
+        <div class="field full" data-required>
+          <label>读者对象 <span class="req">*</span></label>
+          <input name="读者对象" placeholder="例：中职、高职计算机类专业学生及相关从业人员" />
+          <span class="hint">影响“读者覆盖面”评分，请列全适用层次与专业</span>
+          <span class="err">请填写读者对象</span>
+        </div>
+        <div class="field">
+          <label>预估字数</label>
+          <input name="预估字数" placeholder="例：45 万字" />
+          <span class="hint">选填</span>
+        </div>
+        <div class="field">
+          <label>预计出版时间</label>
+          <input name="预计出版时间" placeholder="例：2026 年 9 月" />
+          <span class="hint">选填</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2 作者团队 ===== -->
+    <section class="card">
+      <div class="card-head"><span class="card-no">2</span><span class="card-title">作者团队</span></div>
+      <div class="card-desc">作者资历直接影响“作者团队”维度（20 分）</div>
+      <div class="grid">
+        <div class="field" data-required>
+          <label>第一作者 / 主编 <span class="req">*</span></label>
+          <input name="作者" placeholder="例：张宏彬" />
+          <span class="hint">将检索其国家级规划教材主编经历</span>
+          <span class="err">请填写作者姓名</span>
+        </div>
+        <div class="field">
+          <label>著作方式</label>
+          <select name="著作方式">
+            <option value="">请选择</option>
+            <option>主编</option><option>编著</option><option>编</option><option>主审</option><option>译</option>
+          </select>
+          <span class="hint">选填</span>
+        </div>
+        <div class="field" data-required>
+          <label>作者单位 <span class="req">*</span></label>
+          <input name="作者单位" placeholder="例：××职业技术学院" />
+          <span class="hint">用于判断院校级别（双高 / 本科 / 高职 / 中职）</span>
+          <span class="err">请填写作者单位</span>
+        </div>
+        <div class="field" data-required>
+          <label>职务 / 职称 <span class="req">*</span></label>
+          <input name="职务职称" placeholder="例：教授 / 系主任" />
+          <span class="hint">正高=5、副高=3、中级=2 分，请如实填写</span>
+          <span class="err">请填写职务 / 职称</span>
+        </div>
+        <div class="field">
+          <label>联系电话</label>
+          <input name="联系电话" placeholder="选填" />
+          <span class="hint">选填</span>
+        </div>
+        <div class="field">
+          <label>预计交稿时间</label>
+          <input name="预计交稿时间" placeholder="例：2026 年 3 月" />
+          <span class="hint">选填</span>
+        </div>
+        <div class="field full" data-required>
+          <label>作者简介（团队） <span class="req">*</span></label>
+          <textarea name="作者简介" placeholder="介绍主编及团队成员：人数、称号（名师/特级/专业带头人/工匠）、是否有企业专家参与、过往编写经历等。"></textarea>
+          <span class="hint">评分检测：团队规模、名师称号、企业专家参与等加分项——请勿遗漏荣誉与团队构成</span>
+          <span class="err">请填写作者简介</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3 选题论述 ===== -->
+    <section class="card">
+      <div class="card-head"><span class="card-no">3</span><span class="card-title">选题论述</span></div>
+      <div class="card-desc">内容概述与三段论述，是“特色创新”“政策契合”维度的核心依据</div>
+      <div class="grid">
+        <div class="field full">
+          <label>选题背景</label>
+          <textarea name="选题背景" placeholder="产业背景、政策契机、人才培养需求等（选填，但有助于政策契合评分）"></textarea>
+          <span class="hint">选填，建议填写</span>
+        </div>
+        <div class="field full" data-required>
+          <label>内容提要 <span class="req">*</span></label>
+          <textarea name="内容提要" placeholder="概述全书核心内容、编写体例、章节框架与主要特点。"></textarea>
+          <span class="hint">请写够细节（建议 150 字以上），过短会影响内容质量判断</span>
+          <span class="err">请填写内容提要</span>
+        </div>
+      </div>
+      <!-- 选题价值 -->
+      <div style="margin-top:16px">
+        <div class="field" data-list data-min="1">
+          <label>选题价值 <span class="req">*</span></label>
+          <span class="hint">逐条列出本选题的意义与价值（至少 1 条）</span>
+          <div class="list-rows" data-rows="选题价值"></div>
+          <button type="button" class="btn-add" data-add="选题价值">＋ 添加一条</button>
+          <span class="err">请至少填写一条选题价值</span>
+        </div>
+      </div>
+      <!-- 选题特色 -->
+      <div style="margin-top:14px">
+        <div class="field" data-list data-min="1">
+          <label>选题特色 / 创新点 <span class="req">*</span></label>
+          <span class="hint">如岗课赛证、校企合作、精品课、数字资源、活页式、课程思政等——这些是“特色创新”维度（20 分）的得分点</span>
+          <div class="list-rows" data-rows="选题特色"></div>
+          <button type="button" class="btn-add" data-add="选题特色">＋ 添加一条</button>
+          <span class="err">请至少填写一条选题特色</span>
+        </div>
+      </div>
+      <!-- 选题分析 -->
+      <div style="margin-top:14px">
+        <div class="field" data-list data-min="1">
+          <label>选题分析（市场 / 政策） <span class="req">*</span></label>
+          <span class="hint">竞品情况、市场空间、对接的政策与国家规划方向等</span>
+          <div class="list-rows" data-rows="选题分析"></div>
+          <button type="button" class="btn-add" data-add="选题分析">＋ 添加一条</button>
+          <span class="err">请至少填写一条选题分析</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4 目录结构 ===== -->
+    <section class="card">
+      <div class="card-head"><span class="card-no">4</span><span class="card-title">目录结构</span></div>
+      <div class="card-desc">项目 → 任务 → 案例的层级，决定“内容质量”维度（20 分）。请按实际目录录入</div>
+      <div class="toc-stats" id="tocStats"></div>
+      <div id="projects"></div>
+      <button type="button" class="btn-add" id="addProject">＋ 添加项目 / 章</button>
+      <span class="err" id="tocErr" style="display:none;color:var(--c-bad);font-size:12px;margin-top:8px">请至少添加一个项目，且每个项目至少包含一个任务</span>
+    </section>
+  </form>
+</div>
+
+<!-- ============ 底部操作条 ============ -->
+<div class="actionbar">
+  <div class="actionbar-inner">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>必填完成度</span><span id="progPct">0%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    <button type="button" class="btn-ghost" id="btnReset">清空重填</button>
+    <button type="button" class="btn-primary" id="btnSubmit">提交选题</button>
+  </div>
+</div>
+
+<!-- ============ 结果弹层 ============ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="check">✓</span>
+      <h3>选题信息已生成</h3>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>以下为本次填报生成的结构化数据（与系统解析后的格式一致）。演示版仅在本地展示，可复制或下载用于后续接入。</p>
+      <pre class="json" id="jsonOut"></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="btnCopy">复制 JSON</button>
+      <button class="btn-primary" id="btnDownload">下载 .json</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 多条目列表 ---------- */
+  function addListRow(key, value){
+    var wrap = document.querySelector('[data-rows="'+key+'"]');
+    var row = document.createElement('div');
+    row.className = 'list-row';
+    var idx = wrap.children.length + 1;
+    row.innerHTML =
+      '<span class="idx">'+idx+'</span>'+
+      '<textarea placeholder="第 '+idx+' 条"></textarea>'+
+      '<button type="button" class="btn-icon" title="删除">&times;</button>';
+    var ta = row.querySelector('textarea');
+    if(value) ta.value = value;
+    ta.addEventListener('input', updateProgress);
+    row.querySelector('.btn-icon').addEventListener('click', function(){
+      row.remove(); renumberList(key); updateProgress();
+    });
+    wrap.appendChild(row);
+  }
+  function renumberList(key){
+    var wrap = document.querySelector('[data-rows="'+key+'"]');
+    Array.prototype.forEach.call(wrap.children, function(r,i){
+      r.querySelector('.idx').textContent = (i+1);
+      var ta = r.querySelector('textarea');
+      if(!ta.value) ta.placeholder = '第 '+(i+1)+' 条';
+    });
+  }
+  function getListValues(key){
+    var wrap = document.querySelector('[data-rows="'+key+'"]');
+    return Array.prototype.map.call(wrap.querySelectorAll('textarea'), function(t){return t.value.trim();})
+      .filter(function(v){return v;});
+  }
+  document.querySelectorAll('[data-add]').forEach(function(btn){
+    btn.addEventListener('click', function(){ addListRow(btn.getAttribute('data-add')); updateProgress(); });
+  });
+  // 初始各放一行
+  ['选题价值','选题特色','选题分析'].forEach(function(k){ addListRow(k); });
+
+  /* ---------- 目录构建器 ---------- */
+  var projectsEl = document.getElementById('projects');
+  function addProject(){
+    var card = document.createElement('div');
+    card.className = 'project';
+    card.innerHTML =
+      '<div class="project-head">'+
+        '<span class="pno"></span>'+
+        '<input class="pname" placeholder="项目 / 章 名称，例：项目一 图像合成基础" />'+
+        '<button type="button" class="btn-icon" title="删除项目">&times;</button>'+
+      '</div>'+
+      '<div class="tasks"></div>'+
+      '<button type="button" class="btn-add btn-add-task" style="margin-left:14px;margin-top:8px">＋ 添加任务</button>';
+    card.querySelector('.pname').addEventListener('input', updateProgress);
+    card.querySelector('.project-head .btn-icon').addEventListener('click', function(){
+      card.remove(); renumberProjects(); updateTocStats(); updateProgress();
+    });
+    card.querySelector('.btn-add-task').addEventListener('click', function(){
+      addTask(card.querySelector('.tasks')); updateTocStats(); updateProgress();
+    });
+    projectsEl.appendChild(card);
+    addTask(card.querySelector('.tasks')); // 默认一条任务
+    renumberProjects();
+  }
+  function addTask(tasksEl){
+    var row = document.createElement('div');
+    row.className = 'task-row';
+    row.innerHTML =
+      '<input class="tname" placeholder="任务名称，例：任务1 选区与抠图" />'+
+      '<div class="tcase"><input type="number" min="0" placeholder="案例数" /></div>'+
+      '<button type="button" class="btn-icon" title="删除任务">&times;</button>';
+    row.querySelector('.tname').addEventListener('input', updateProgress);
+    row.querySelector('input[type=number]').addEventListener('input', updateTocStats);
+    row.querySelector('.btn-icon').addEventListener('click', function(){
+      row.remove(); updateTocStats(); updateProgress();
+    });
+    tasksEl.appendChild(row);
+  }
+  function renumberProjects(){
+    Array.prototype.forEach.call(projectsEl.children, function(c,i){
+      c.querySelector('.pno').textContent = '项目 '+(i+1);
+    });
+  }
+  function collectToc(){
+    var projects = [];
+    var taskCount = 0, caseCount = 0;
+    Array.prototype.forEach.call(projectsEl.children, function(c){
+      var name = c.querySelector('.pname').value.trim();
+      var tasks = [];
+      Array.prototype.forEach.call(c.querySelectorAll('.task-row'), function(r){
+        var tname = r.querySelector('.tname').value.trim();
+        var cases = parseInt(r.querySelector('input[type=number]').value, 10) || 0;
+        if(tname || cases){ tasks.push({name:tname, cases:cases}); taskCount++; caseCount += cases; }
+      });
+      if(name || tasks.length){
+        projects.push({name:name, reviewer:"", task_count:tasks.length, case_count:tasks.reduce(function(s,t){return s+t.cases;},0), tasks:tasks});
+      }
+    });
+    var hasThree = caseCount > 0 && taskCount > 0;
+    return {
+      project_count: projects.length,
+      task_count: taskCount,
+      case_count: caseCount,
+      has_three_level: hasThree,
+      projects: projects
+    };
+  }
+  function updateTocStats(){
+    var t = collectToc();
+    var el = document.getElementById('tocStats');
+    var levelTxt = t.has_three_level ? '三级（项目→任务→案例）' : (t.task_count>0 ? '二级（项目→任务）' : '一级（仅项目）');
+    el.innerHTML =
+      '<span class="stat'+(t.project_count>=8?' ok':'')+'"><b>'+t.project_count+'</b>项目</span>'+
+      '<span class="stat"><b>'+t.task_count+'</b>任务</span>'+
+      '<span class="stat"><b>'+t.case_count+'</b>案例</span>'+
+      '<span class="stat'+(t.has_three_level?' ok':'')+'">层级：'+levelTxt+'</span>';
+  }
+  document.getElementById('addProject').addEventListener('click', function(){
+    addProject(); updateTocStats(); updateProgress();
+  });
+  addProject(); updateTocStats(); // 初始一个项目
+
+  /* ---------- 进度 ---------- */
+  function requiredState(){
+    var done = 0, total = 0, missing = [];
+    document.querySelectorAll('.field[data-required]').forEach(function(f){
+      total++;
+      var inp = f.querySelector('input,textarea,select');
+      if(inp && inp.value.trim()){ done++; } else { missing.push(f); }
+    });
+    // 三个列表
+    document.querySelectorAll('.field[data-list]').forEach(function(f){
+      total++;
+      var key = f.querySelector('[data-rows]').getAttribute('data-rows');
+      if(getListValues(key).length >= 1){ done++; } else { missing.push(f); }
+    });
+    // 目录
+    total++;
+    var toc = collectToc();
+    var tocOk = toc.project_count >= 1 && toc.task_count >= toc.project_count && toc.projects.every(function(p){return p.task_count>=1 && p.name;});
+    if(tocOk){ done++; } else { missing.push('toc'); }
+    return {done:done, total:total, missing:missing};
+  }
+  function updateProgress(){
+    var s = requiredState();
+    var pct = Math.round(s.done / s.total * 100);
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progPct').textContent = pct + '%';
+  }
+  document.getElementById('topicForm').addEventListener('input', updateProgress);
+
+  /* ---------- 校验 + 提交 ---------- */
+  function validate(){
+    var ok = true, first = null;
+    document.querySelectorAll('.field[data-required]').forEach(function(f){
+      var inp = f.querySelector('input,textarea,select');
+      if(inp && !inp.value.trim()){ f.classList.add('invalid'); ok=false; first=first||f; }
+      else f.classList.remove('invalid');
+    });
+    document.querySelectorAll('.field[data-list]').forEach(function(f){
+      var key = f.querySelector('[data-rows]').getAttribute('data-rows');
+      if(getListValues(key).length < 1){ f.classList.add('invalid'); ok=false; first=first||f; }
+      else f.classList.remove('invalid');
+    });
+    var toc = collectToc();
+    var tocOk = toc.project_count >= 1 && toc.projects.every(function(p){return p.task_count>=1 && p.name;});
+    document.getElementById('tocErr').style.display = tocOk ? 'none' : 'block';
+    if(!tocOk){ ok=false; first=first||document.querySelector('#projects').parentElement; }
+    if(first && first.scrollIntoView){ first.scrollIntoView({behavior:'smooth', block:'center'}); }
+    return ok;
+  }
+  function buildPayload(){
+    var form = document.getElementById('topicForm');
+    var fd = {};
+    form.querySelectorAll('input[name],textarea[name],select[name]').forEach(function(el){
+      if(el.name) fd[el.name] = el.value.trim();
+    });
+    return {
+      file_name: (fd['书名'] || '在线填报') + '（在线填报）',
+      source: 'online_form',
+      form: fd,
+      选题背景: fd['选题背景'] || '',
+      选题价值: getListValues('选题价值'),
+      选题特色: getListValues('选题特色'),
+      选题分析: getListValues('选题分析'),
+      目录结构: collectToc()
+    };
+  }
+  document.getElementById('btnSubmit').addEventListener('click', function(){
+    if(!validate()) return;
+    var payload = buildPayload();
+    document.getElementById('jsonOut').textContent = JSON.stringify(payload, null, 2);
+    document.getElementById('overlay').classList.add('show');
+  });
+
+  /* ---------- 弹层操作 ---------- */
+  function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('overlay').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+  document.getElementById('btnCopy').addEventListener('click', function(){
+    var txt = document.getElementById('jsonOut').textContent;
+    navigator.clipboard && navigator.clipboard.writeText(txt);
+    this.textContent = '已复制 ✓'; var b=this; setTimeout(function(){b.textContent='复制 JSON';}, 1500);
+  });
+  document.getElementById('btnDownload').addEventListener('click', function(){
+    var txt = document.getElementById('jsonOut').textContent;
+    var blob = new Blob([txt], {type:'application/json'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '选题填报.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  /* ---------- 清空 ---------- */
+  document.getElementById('btnReset').addEventListener('click', function(){
+    if(!confirm('确定清空全部已填内容？')) return;
+    document.getElementById('topicForm').reset();
+    document.querySelectorAll('.field.invalid').forEach(function(f){f.classList.remove('invalid');});
+    ['选题价值','选题特色','选题分析'].forEach(function(k){
+      document.querySelector('[data-rows="'+k+'"]').innerHTML=''; addListRow(k);
+    });
+    projectsEl.innerHTML=''; addProject(); updateTocStats(); updateProgress();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  updateProgress();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>职教产品选题论证大师 · 演示版（静态数据）</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <!-- Chart.js (本地内置,无需联网) -->
+  <script src="assets/js/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="App.goHome()">
+        <img class="brand-logo-img" src="assets/img/esph-logo.png" alt="教育科学出版社" />
+        <div class="brand-divider"></div>
+        <div>
+          <div class="brand-title">职教产品选题论证大师</div>
+          <div class="brand-sub">教育科学出版社 · 选题可行性智能论证平台</div>
+        </div>
+      </div>
+      <div class="topbar-spacer"></div>
+      <span class="topbar-tag">演示版</span>
+        <a href="/" class="topbar-tag" style="text-decoration:none;background:var(--c-primary-soft);color:var(--c-primary);border:1px solid rgba(0,78,162,.25);margin-left:6px;cursor:pointer;">🔙 返回线上版</a>
+    </div>
+  </header>
+
+  <!-- ============ 视图 1:上传首页 ============ -->
+  <section id="view-upload" class="view active">
+    <div class="container">
+      <div class="hero">
+        <h1>让每一个<span class="accent">选题</span>都经得起论证</h1>
+        <p>上传作者提交的《选题申报单》,系统自动完成五维评分并逐维展开评分依据,补齐市场竞品、政策匹配、风险预警与效益测算,一键生成可直接用于选题论证会的可行性报告。</p>
+
+        <div class="flow-strip">
+          <div class="flow-step"><span class="dot">1</span>上传选题单</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span class="dot">2</span>智能解析</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span class="dot">3</span>AI 论证分析</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step"><span class="dot">4</span>可行性报告</div>
+        </div>
+      </div>
+
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">📄</div>
+        <h3>上传《选题申报单》</h3>
+        <p>点击选择,或将 Word 文件拖拽到此处</p>
+        <div class="upload-formats">支持 .doc / .docx / .wps 格式</div>
+        <input type="file" id="fileInput" accept=".doc,.docx,.wps" hidden />
+      </div>
+
+      <div class="sample-hint">
+        <div class="label">没有文件?直接体验四份真实选题单示例 👇</div>
+        <div class="sample-btns">
+          <button class="sample-btn" onclick="App.loadSample('disease')">
+            <span class="doc-icon">📘</span>
+            <span class="sb-text">
+              <span class="sb-title">婴幼儿常见病识别与预防</span>
+              <span class="sb-sub">婴幼儿托育 · 高职</span>
+            </span>
+          </button>
+          <button class="sample-btn" onclick="App.loadSample('photoshop')">
+            <span class="doc-icon">📙</span>
+            <span class="sb-text">
+              <span class="sb-title">图形图像处理——PhotoShop CC</span>
+              <span class="sb-sub">数字媒体 · 中职</span>
+            </span>
+          </button>
+          <button class="sample-btn" onclick="App.loadSample('it')">
+            <span class="doc-icon">💻</span>
+            <span class="sb-text">
+              <span class="sb-title">信息技术 基础模块（第三版）</span>
+              <span class="sb-sub">公共基础 · 中职</span>
+            </span>
+          </button>
+          <button class="sample-btn" onclick="App.loadSample('culture')">
+            <span class="doc-icon">🏮</span>
+            <span class="sb-text">
+              <span class="sb-title">中华优秀传统文化教程（中职版）</span>
+              <span class="sb-sub">文化素养 · 中职</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图 2:申报单详情 ============ -->
+  <section id="view-form" class="view">
+    <div class="container">
+      <div class="page-head">
+        <div class="titles">
+          <div class="crumb">选题申报单 · 解析结果</div>
+          <h2 id="formTitle">—</h2>
+        </div>
+        <div class="no-print">
+          <button class="btn btn-ghost" onclick="App.goHome()">↺ 重新上传</button>
+          <button class="btn btn-primary" onclick="App.runAnalysis()">⚡ 开始 AI 论证</button>
+        </div>
+      </div>
+      <div id="formContent"></div>
+      <div class="detail-cta no-print">
+        <button class="btn btn-primary" onclick="App.runAnalysis()">⚡ 开始 AI 论证分析</button>
+        <div class="hint">系统将基于本申报单,自动补齐市场、读者、趋势、风险与效益维度的论证</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图 3:论证报告 ============ -->
+  <section id="view-report" class="view">
+    <div class="container">
+      <div class="page-head">
+        <div class="titles">
+          <div class="crumb">选题可行性论证报告</div>
+          <h2 id="reportTitle">—</h2>
+        </div>
+        <div class="no-print">
+          <button class="btn btn-ghost" onclick="App.showForm()">← 返回申报单</button>
+          <button class="btn btn-accent" onclick="window.print()">⤓ 导出报告</button>
+        </div>
+      </div>
+      <div id="reportContent" class="report-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ 视图 4:AI 深度分析 ============ -->
+  <section id="view-deep" class="view">
+    <div class="deep-page">
+      <div class="deep-hero">
+        <div class="deep-hero-badge">🧠 大语言模型深度分析</div>
+        <h1 class="deep-hero-title" id="deepBookTitle">AI 深度分析</h1>
+        <p class="deep-hero-sub">基于选题内容、评分结果与政策环境的全面深度论证</p>
+      </div>
+      <div class="deep-body" id="deepContent"></div>
+      <div class="deep-actions no-print">
+        <button class="btn btn-ghost" onclick="App.goHome()">✓ 结束</button>
+        <button class="btn btn-accent" style="font-size:15px;padding:14px 32px;" onclick="App.goToAdjust()">🔧 进入人工调整打分</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图 5:人工复核调整 ============ -->
+  <section id="view-adjust" class="view">
+    <div class="container">
+      <div class="page-head">
+        <div class="titles">
+          <div class="crumb">人工复核 · 评分调整</div>
+          <h2 id="adjustTitle">AI 初评明细</h2>
+        </div>
+        <div class="no-print">
+          <button class="btn btn-ghost" onclick="App.showReport()">← 返回报告</button>
+        </div>
+      </div>
+      <div id="adjustContent"></div>
+      <div class="adjust-cta no-print">
+        <div class="adjust-live" id="adjustLive">
+          <span class="al-label">实时复核总分</span>
+          <b class="al-total" id="adjLiveTotal">—</b>
+          <span class="al-sep">/100</span>
+          <span class="al-grade" id="adjLiveGrade">—</span>
+          <span class="al-delta" id="adjLiveDelta"></span>
+        </div>
+        <div class="adjust-cta-actions">
+          <input type="text" id="adjustNotes" class="adjust-notes" placeholder="复核备注（可选）" />
+          <button class="btn btn-ghost" onclick="App.resetAdjustments()">↺ 重置调整</button>
+          <button class="btn btn-ghost" onclick="App.showReport()">← 返回报告</button>
+          <button class="btn btn-accent" onclick="App.saveAdjustments()">💾 保存复核结果</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图 6:复核结果 ============ -->
+  <section id="view-result" class="view">
+    <div class="container">
+      <div class="result-page" id="resultContent"></div>
+    </div>
+  </section>
+
+  <!-- ============ 解析 / 论证 进度遮罩 ============ -->
+  <div class="parsing-overlay" id="parsingOverlay">
+    <div class="parsing-card">
+      <div class="parsing-logo"><img src="assets/img/esph-logo.png" alt="" /></div>
+      <h3 id="parsingTitle">正在解析选题单…</h3>
+      <div class="parsing-current" id="parsingCurrent">识别文档结构…</div>
+      <ul class="parsing-checklist" id="parsingChecklist"></ul>
+      <div class="parsing-progress"><div class="parsing-progress-bar" id="parsingBar"></div></div>
+      <div class="parsing-percent"><span id="parsingPercent">0%</span></div>
+    </div>
+  </div>
+
+  <!-- ============ 页脚 ============ -->
+  <footer class="footer">
+    <div class="footer-main">
+      <img class="footer-logo" src="assets/img/esph-logo.png" alt="" />
+      <div class="footer-info">
+        <div class="footer-org">教育科学出版社有限公司 · Educational Science Publishing House</div>
+        <div class="footer-line">地址：北京市朝阳区安慧北里安园甲9号　电话：010-64989585（办公室）</div>
+        <div class="footer-line">职教产品选题论证大师 · 选题工作辅助系统　|　Copyright © 2026 教育科学出版社</div>
+      </div>
+    </div>
+    <span class="demo-note">AI 初评 + 人工复核 · 国规目录数据截至十四五规划 · 效益为估算值仅供参考</span>
+  </footer>
+
+  <script src="assets/js/demo-data.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

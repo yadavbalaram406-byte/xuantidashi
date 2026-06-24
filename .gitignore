@@ -1,0 +1,17 @@
+# Environment secrets
+.env
+
+# Runtime data
+server/data/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Knowledge base files (too large + semi-confidential, deploy manually)
+十四五规划教材清单/
+职业教育政策文件/
+
+# Development artifacts
+选题论证大师_开发过程记录.docx
+职教产品选题论证大师_开发过程记录.docx
+会话记录/
