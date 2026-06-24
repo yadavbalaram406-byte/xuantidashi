@@ -24,6 +24,7 @@ rsync -avz --delete \
   --exclude '*.pyc' \
   --exclude '.DS_Store' \
   --exclude 'server/data' \
+  --exclude 'venv/' \
   --exclude '选题论证大师_开发过程记录.docx' \
   --exclude '职教产品选题论证大师_开发过程记录.docx' \
   --exclude '会话记录' \
